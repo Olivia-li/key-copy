@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>key copy</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="nav">
+      <a href="/" class="brand">key copy</a>
+      <div class="nav-links">
+        <button type="button" id="btnLoadSample" class="text-link">Load sample photos</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT COLUMN: SIMPLE WORKFLOW + PROGRESSIVE DISCLOSURE -->
+      <div class="controls-col">
+        <section class="block">
+          <h2 class="eyebrow">Photos</h2>
+          <p class="helper">Place your key flat on an 8.5 &times; 11&quot; sheet of paper, plus a closeup of the blade.</p>
+
+          <div class="photo-pair">
+            <label class="photo-slot" id="dropSheet">
+              <input type="file" id="inputSheet" accept="image/*" hidden />
+              <img id="thumbSheet" class="slot-img hidden" alt="Sheet photo" />
+              <div class="slot-empty" id="placeholderSheet">
+                <span class="slot-title">8.5 &times; 11&quot; sheet</span>
+                <span class="slot-sub">Drop or choose photo</span>
+              </div>
+              <span class="slot-caption">1. Full sheet</span>
+            </label>
+
+            <label class="photo-slot" id="dropCloseup">
+              <input type="file" id="inputCloseup" accept="image/*" hidden />
+              <img id="thumbCloseup" class="slot-img hidden" alt="Closeup photo" />
+              <div class="slot-empty" id="placeholderCloseup">
+                <span class="slot-title">Key closeup</span>
+                <span class="slot-sub">Drop or choose photo</span>
+              </div>
+              <span class="slot-caption">2. Closeup</span>
+            </label>
+          </div>
+
+          <div class="manual-run-row hidden" id="runRow">
+            <button type="button" id="btnAnalyze" class="text-link">Re-analyze photos &rarr;</button>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- PRIMARY RESULT -->
+        <section class="block" id="resultSection">
+          <h2 class="eyebrow">Key</h2>
+          <div class="result-summary">
+            <h3 id="detectedTitle" class="key-name">Upload photos to begin</h3>
+            <p id="detectedMeta" class="key-meta">Detects blank type and cut depths automatically.</p>
+          </div>
+
+          <div class="primary-actions">
+            <button type="button" id="btnDownload" class="btn-solid" disabled>
+              Download STL &#8599;
+            </button>
+            <span id="statusToast" class="status-inline"></span>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- PROGRESSIVE DISCLOSURE 1: KEY TYPE & CUTS -->
+        <details class="disclosure" id="detailsCuts">
+          <summary>Adjust key blank or cuts</summary>
+          <div class="disclosure-body">
+            <div class="field">
+              <label for="blankSelect" class="field-label">Key blank</label>
+              <select id="blankSelect" class="clean-select" disabled></select>
+            </div>
+
+            <div class="field">
+              <div class="field-row-top">
+                <span class="field-label">Pin cuts (shoulder &rarr; tip)</span>
+                <button type="button" id="btnResetBitting" class="text-link text-xs" disabled>Reset</button>
+              </div>
+              <div id="pinGrid" class="pin-row">
+                <span class="muted-note">No cuts decoded yet.</span>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- PROGRESSIVE DISCLOSURE 2: PRINT & CALIBRATION -->
+        <details class="disclosure" id="detailsAdvanced">
+          <summary>Calibration &amp; 3D print options</summary>
+          <div class="disclosure-body">
+            <div class="field">
+              <label class="field-label">Inspect view</label>
+              <div class="inline-choices" id="viewTabs">
+                <button type="button" class="choice-link active" data-tab="tab3d">3D model</button>
+                <button type="button" class="choice-link" data-tab="tabBlade">Cut alignment</button>
+                <button type="button" class="choice-link" data-tab="tabPaper">Paper corners</button>
+              </div>
+            </div>
+
+            <div class="two-col-fields">
+              <div class="field">
+                <label for="paperSizeSelect" class="field-label">Paper size</label>
+                <select id="paperSizeSelect" class="clean-select">
+                  <option value="letter">8.5 &times; 11&quot; (Letter)</option>
+                  <option value="a4">A4 (210 &times; 297 mm)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cutModeSelect" class="field-label">Cut profile</label>
+                <select id="cutModeSelect" class="clean-select">
+                  <option value="parametric">Snapped to blank spec</option>
+                  <option value="traced">Exact photo trace</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col-fields">
+              <div class="field">
+                <label for="bowModeSelect" class="field-label">Key head (bow)</label>
+                <select id="bowModeSelect" class="clean-select">
+                  <option value="clean" selected>Clean geometric bow</option>
+                  <option value="traced">From photo</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="inputBowLabel" class="field-label">Bow label (optional)</label>
+                <div class="label-input-wrap">
+                  <input type="text" id="inputBowLabel" class="clean-input" maxlength="10" placeholder="e.g. HOME" />
+                  <button type="button" id="btnApplySTL" class="text-link text-xs" disabled>Set</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="check-line">
+              <input type="checkbox" id="chkGrooves" checked />
+              <span>Include side keyway grooves</span>
+            </label>
+
+            <div class="field">
+              <div class="field-row-top">
+                <label for="sliderKerf" class="field-label">3D printer XY tolerance</label>
+                <span id="lblKerf" class="mono-val">-0.04 mm</span>
+              </div>
+              <input type="range" id="sliderKerf" min="-0.12" max="0.08" step="0.01" value="-0.04" />
+            </div>
+
+            <div class="field">
+              <div class="field-row-top">
+                <label for="sliderThick" class="field-label">Thickness offset</label>
+                <span id="lblThick" class="mono-val">0.00 mm</span>
+              </div>
+              <input type="range" id="sliderThick" min="-0.20" max="0.20" step="0.02" value="0.00" />
+            </div>
+
+            <div class="tech-summary" id="techSummary"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- RIGHT COLUMN: CALM GALLERY VIEWPORT -->
+      <div class="preview-col">
+        <!-- 3D MODEL VIEW -->
+        <div id="tab3d" class="canvas-panel active">
+          <div class="canvas-frame">
+            <canvas id="glCanvas"></canvas>
+          </div>
+          <div class="canvas-footer">
+            <span class="caption-mono" id="previewCaption">Drag to rotate &middot; Scroll to zoom</span>
+            <div class="canvas-links">
+              <button type="button" class="text-link text-xs" data-cam="iso">Reset view</button>
+              <button type="button" class="text-link text-xs" data-cam="tip">Tip profile</button>
+              <button type="button" class="text-link text-xs" id="btnWireframe">Wireframe</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLADE ALIGNMENT VIEW (HIDDEN UNLESS INSPECTING) -->
+        <div id="tabBlade" class="canvas-panel">
+          <div class="canvas-frame">
+            <canvas id="bladeCanvas"></canvas>
+          </div>
+          <div class="canvas-footer">
+            <span class="caption-mono">Solid line: measured edge &middot; Dashed: snapped cuts</span>
+            <button type="button" class="text-link text-xs" data-back3d="1">Back to 3D &rarr;</button>
+          </div>
+        </div>
+
+        <!-- PAPER CORNERS VIEW (HIDDEN UNLESS INSPECTING) -->
+        <div id="tabPaper" class="canvas-panel">
+          <div class="canvas-frame">
+            <canvas id="paperCanvas"></canvas>
+          </div>
+          <div class="canvas-footer">
+            <span class="caption-mono">Drag any corner dot to adjust paper boundary</span>
+            <div class="canvas-links">
+              <button type="button" id="btnResetCorners" class="text-link text-xs" disabled>Auto</button>
+              <button type="button" id="btnApplyCorners" class="text-link text-xs" disabled>Apply corners</button>
+              <button type="button" class="text-link text-xs" data-back3d="1">Back to 3D &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
